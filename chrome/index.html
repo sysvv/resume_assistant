@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="Resume Assistant · 配置中心">Resume Assistant · Settings</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><img class="brand-logo" src="icons/icon-128.png" width="42" height="42" alt=""><span class="brand-name">Resume Assistant<small>LOCAL WORKSPACE</small></span></a>
+    <div class="workspace-label"><span data-i18n="工作空间">Workspace</span></div>
+    <nav aria-label="Settings navigation" data-i18n-aria="配置导航">
+      <button type="button" class="nav-item selected" data-page="console" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span><span data-i18n="控制台">Console</span></button>
+      <button type="button" class="nav-item" data-page="logs"><span class="nav-icon" aria-hidden="true">≡</span><span data-i18n="运行日志">Run logs</span></button>
+      <button type="button" class="nav-item" data-page="global"><span class="nav-icon">⚙</span><span data-i18n="全局设置">Global settings</span></button>
+      <button type="button" class="nav-item" data-page="notifications"><span class="nav-icon notification-nav-icon" aria-hidden="true"></span><span data-i18n="通知设置">Notification settings</span></button>
+      <div class="workspace-label platform-label"><span data-i18n="招聘平台">Job platforms</span><span>01 / 05</span></div>
+      <button type="button" class="nav-item" data-page="boss"><span class="platform-icon boss-icon">B</span><span data-i18n="BOSS 直聘">BOSS Zhipin</span><span class="platform-status-dot" role="img" hidden></span></button>
+      <button type="button" class="nav-item" disabled><span class="platform-icon">L</span><span data-i18n="猎聘">Liepin</span><small><span data-i18n="即将支持">Coming soon</span></small></button>
+      <button type="button" class="nav-item" disabled><span class="platform-icon">Z</span><span data-i18n="智联招聘">Zhaopin</span><small><span data-i18n="即将支持">Coming soon</span></small></button>
+      <button type="button" class="nav-item" disabled><span class="platform-icon">51</span><span data-i18n="前程无忧">51job</span><small><span data-i18n="即将支持">Coming soon</span></small></button>
+      <button type="button" class="nav-item" disabled><span class="platform-icon">LG</span><span data-i18n="拉勾招聘">Lagou</span><small><span data-i18n="即将支持">Coming soon</span></small></button>
+    </nav>
+    <div class="local-card"><span class="local-dot"></span><span data-i18n="本地模式 · 无需登录">Local mode · No sign-in</span><p><span data-i18n="配置仅保存在当前浏览器中">Stored only in this browser</span></p></div>
+    <div class="sidebar-footer">Resume Assistant <span>v0.1.0</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span data-i18n="工作空间">Workspace</span><span>/</span> <strong id="breadcrumb">Console</strong></div><div class="topbar-actions"><label class="language-control"><span data-i18n="language">Language</span><select id="language-select" disabled><option value="en">English</option><option value="zh_CN">简体中文</option></select></label><span class="version-tag"><span data-i18n="配置预览版">Settings preview</span></span></div></header>
+    <div class="content">
+      <div class="page-heading"><div><div class="eyebrow">WORKSPACE</div><h1 id="page-title">Console</h1><p id="page-description">Manage tasks and view their status</p></div><span class="heading-symbol" aria-hidden="true">▦</span></div>
+      <div class="notice" hidden><span class="notice-icon">i</span><div><strong id="notice-title"><span data-i18n="全局只管理任务执行">Global settings control task execution only</span></strong><p id="notice-text"><span data-i18n="全局设置决定任务循环、轮间等待和执行时段。">Global settings control task loops, waits between rounds, and execution windows.</span></p></div></div>
+      <section id="console-panel" aria-label="Console" data-i18n-aria="控制台">
+        <article class="card">
+          <div class="card-heading"><span class="section-number" aria-hidden="true">01</span><div><h2 data-i18n="任务控制">Task control</h2><p data-i18n="管理任务执行与查看运行状态">Manage tasks and view their status</p></div></div>
+          <div class="console-status" aria-live="polite"><span id="task-status" class="status-badge"></span><p id="task-platforms"></p></div>
+          <div class="console-actions"><button type="button" id="start-task" class="button primary" disabled data-i18n="开始运行">Start task</button><button type="button" id="stop-task" class="button secondary" disabled data-i18n="结束任务">End task</button><button type="button" class="button secondary" data-page="global" data-i18n="配置任务参数">Configure task</button><button type="button" class="button secondary" data-page="boss" data-i18n="配置 BOSS 直聘">Configure BOSS Zhipin</button></div>
+        </article>
+        <article class="card"><div class="card-heading"><span class="section-number" aria-hidden="true">02</span><div><h2 data-i18n="运行记录">Run history</h2><p data-i18n="任务运行后，可在运行日志中查看执行过程。">Review your task progress in Run logs.</p></div></div><button type="button" class="button secondary" data-page="logs" data-i18n="查看运行日志">View run logs</button></article>
+      </section>
+      <section id="logs-panel" aria-label="Run logs" data-i18n-aria="运行日志" hidden>
+        <article id="empty-task-logs" class="card empty-state"><span class="empty-state-icon" aria-hidden="true">≡</span><h2 data-i18n="暂无运行日志">No run logs yet</h2><button type="button" class="button secondary" data-page="console" data-i18n="返回控制台">Back to console</button></article>
+        <div class="task-log-actions"><button type="button" id="clear-task-logs" class="button secondary" disabled data-i18n="清空日志">Clear logs</button></div>
+        <ol id="task-logs" class="task-logs" hidden></ol>
+      </section>
+      <form id="settings-form" hidden>
+        <fieldset id="settings-fields" disabled>
+          <section id="global-panel" aria-label="Global settings" data-i18n-aria="全局设置"></section>
+          <section id="notifications-panel" aria-label="Notification settings" data-i18n-aria="通知设置" hidden></section>
+          <section id="boss-panel" aria-label="BOSS Zhipin settings" data-i18n-aria="BOSS 直聘设置" hidden></section>
+        </fieldset>
+        <footer class="save-bar"><div><span id="save-dot" class="saved-dot"></span><span id="save-state"><span data-i18n="正在读取配置…">Loading settings…</span></span></div><div class="save-actions"><button type="button" id="reset-button" class="button secondary" disabled><span data-i18n="恢复当前页默认">Reset this page</span></button><button type="submit" id="save-button" class="button primary" disabled><span data-i18n="保存配置">Save settings</span><span>↗</span></button></div></footer>
+      </form>
+      <p class="page-footnote"><span data-i18n="无需注册，即开即用。后续投递功能需使用招聘网站自身的登录状态。">No registration required. Future application features will require signing in to the job platform.</span></p>
+    </div>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

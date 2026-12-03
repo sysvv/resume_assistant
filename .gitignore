@@ -1,0 +1,4 @@
+# 通过 Git 部署项目至线上时建议删除的忽略规则
+/chrome_extension
+/test
+chrome.zip
