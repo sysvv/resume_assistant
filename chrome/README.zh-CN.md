@@ -26,6 +26,8 @@ Resume Assistant 是一款面向多个招聘平台的 Chrome 求职助手。你�
 5. 在 Chrome 登录所选平台。在扩展里启用该平台，配置求职偏好和投递规则后保存。
 6. 在「全局设置」配置执行时间，再从「控制台」开始任务。执行结果可在「运行日志」查看。
 
+Windows 用户可安装 Git for Windows 后双击仓库根目录的 `update-windows.bat`，克隆或更新 `sysvv/resume_assistant`；更新后在扩展管理页面重新加载扩展。脚本只允许快进更新，遇到本地更改或分支分叉时需根据 Git 提示处理。
+
 ## 文档和许可
 
 - [开发与实现说明](DEVELOPMENT.md)
