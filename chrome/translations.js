@@ -131,6 +131,7 @@ export const en = {
   '等待 {seconds} 秒后再次打开 BOSS 筛选页。': 'Waiting {seconds} seconds before reopening BOSS job search.',
   '等待 {seconds} 秒后切换到下一个关键词。': 'Waiting {seconds} seconds before switching to the next keyword.',
   '本轮任务结束，等待 {seconds} 秒后开始下一轮。': 'Round complete. Waiting {seconds} seconds before the next round.',
+  '执行时段已结束，提前结束第 {round} 轮。': 'The execution window ended. Round {round} ended early.',
   '等待 {seconds} 秒后开始下一轮。': 'Waiting {seconds} seconds before the next round.',
   'BOSS 直聘已关闭，任务已结束。': 'BOSS Zhipin was disabled. The task ended.',
   '任务已完成。': 'Task completed.',

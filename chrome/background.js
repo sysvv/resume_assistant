@@ -5,6 +5,7 @@ import { taskConfig } from './task-config.js';
 import { BOSS_DELIVERY_KEY, BOSS_LOGIN_CHECK_URL, localDay, bossLoginState, bossSearches, nextBossVisit, randomBossVisits, TASK_KEY, TASK_LOG_KEY } from './task-runtime.js';
 
 const alarmName = 'resumeAssistant.taskStep';
+const windowAlarmName = 'resumeAssistant.windowEnd';
 const conversationWaitMessage = '下次处理岗位前至少等待 {seconds} 秒，预计时间：{resumeTime}。';
 let queue = Promise.resolve();
 let pendingStopRequests = 0;
@@ -100,6 +101,7 @@ async function notifyRound(task, nextAt) {
 
 async function finish(task, message, params, { normal = false, roundComplete = false } = {}) {
   if (task.nextAt) await chrome.alarms.clear(`${alarmName}:${task.nextAt}`);
+  await chrome.alarms.clear(windowAlarmName);
   await closeTaskTab(task);
   await chrome.storage.session.remove(TASK_KEY);
   await log(message, params);
@@ -124,6 +126,36 @@ async function waitUntil(task, nextAt, phase) {
   }
 }
 
+// Find the first minute outside the current continuous execution window.
+function windowEnd(schedule, now = Date.now()) {
+  let at = Math.floor(now / 60000) * 60000 + 60000;
+  const horizon = now + 8 * 24 * 60 * 60 * 1000;
+  while (at <= horizon && isWithinExecutionWindow(schedule, new Date(at))) at += 60000;
+  return at <= horizon ? at : null;
+}
+
+async function endRoundAtWindow(task) {
+  if (task.nextAt) await chrome.alarms.clear(`${alarmName}:${task.nextAt}`);
+  await chrome.alarms.clear(windowAlarmName);
+  await closeTaskTab(task);
+  await log('执行时段已结束，提前结束第 {round} 轮。', { round: task.round });
+  const completedRounds = (task.completedRounds ?? task.round - 1) + 1;
+  if (task.settings.global.loopMode === 'count' && completedRounds >= task.settings.global.loopCount) {
+    await finish(task, '任务已完成。', undefined, { normal: true, roundComplete: true });
+    return;
+  }
+  const nextAt = Date.now() + task.settings.boss.windowRecheckSeconds * 1000;
+  const next = {
+    ...task, tabId: task.debugMode ? task.tabId : null, round: 1, completedRounds,
+    roundSent: 0, keywordIndex: 0, searchIndex: 0, roundVisits: null,
+    scan: null, windowEnd: null, nextWindowResetAt: null,
+    roundStarted: null, loginCheckedRound: null,
+  };
+  await waitUntil(next, nextAt, 'waiting');
+  await notifyRound(task, nextAt);
+  await openSearch(next);
+}
+
 async function openSearch(task) {
   if (!enabledPlatformIds(await loadSettings()).includes('boss')) {
     await finish(task, 'BOSS 直聘已关闭，任务已结束。', undefined, { normal: true });
@@ -131,6 +163,10 @@ async function openSearch(task) {
   }
   const schedule = task.settings.global;
   const now = new Date();
+  if (task.nextWindowResetAt && now.getTime() >= task.nextWindowResetAt) {
+    task = { ...task, round: 1, roundSent: 0, roundStarted: null,
+      loginCheckedRound: null, nextWindowResetAt: null };
+  }
   if (!isWithinExecutionWindow(schedule, now)) {
     const nextAt = Date.now() + task.settings.boss.windowRecheckSeconds * 1000;
     await waitUntil(task, nextAt, 'window');
@@ -190,7 +226,11 @@ async function openSearch(task) {
     task.tabId = tab.id;
     task.nextAt = Date.now() + task.settings.boss.tabTimeoutSeconds * 1000;
     const roundStarted = checkingLogin && task.roundStarted !== task.round;
-    if (roundStarted) task.roundStarted = task.round;
+    if (roundStarted) {
+      task.roundStarted = task.round;
+      task.windowEnd = windowEnd(schedule);
+      if (task.windowEnd) await chrome.alarms.create(windowAlarmName, { when: task.windowEnd });
+    }
     await saveTask(task);
     if (!reusingTab) await showTaskShield(task);
     if (checkingLogin) {
@@ -213,6 +253,10 @@ async function openSearch(task) {
 
 async function completeNavigation(task, tab) {
   try {
+    if (task.windowEnd && Date.now() >= task.windowEnd) {
+      await endRoundAtWindow(task);
+      return;
+    }
     await showTaskShield(task);
     const login = bossLoginState(tab.url);
     if (login === 'login-required') {
@@ -244,6 +288,10 @@ async function completeNavigation(task, tab) {
 
 async function completeSearch(task, tab) {
   try {
+    if (task.windowEnd && Date.now() >= task.windowEnd) {
+      await endRoundAtWindow(task);
+      return;
+    }
     const url = tab.url && new URL(tab.url);
     if (!url || url.protocol !== 'https:' || !['www.zhipin.com', 'zhipin.com'].includes(url.host) ||
         url.pathname !== '/web/geek/jobs') {
@@ -436,7 +484,8 @@ async function completeSearch(task, tab) {
     }
     const nextVisit = nextBossVisit(task);
     const moreSearches = Boolean(nextVisit);
-    if (!moreSearches && global.loopMode === 'count' && task.round >= global.loopCount) {
+    const completedRounds = (task.completedRounds ?? task.round - 1) + 1;
+    if (!moreSearches && global.loopMode === 'count' && completedRounds >= global.loopCount) {
       await finish(task, '任务已完成。', undefined, { normal: true, roundComplete: true });
       return;
     }
@@ -445,6 +494,7 @@ async function completeSearch(task, tab) {
       await closeTaskTab(task);
       task = { ...task, tabId: null };
     }
+    if (!moreSearches) await chrome.alarms.clear(windowAlarmName);
     const seconds = randomWaitSeconds(moreSearches ? {
       waitMinSeconds: boss.navigationMinSeconds,
       waitMaxSeconds: boss.navigationMaxSeconds,
@@ -464,6 +514,9 @@ async function completeSearch(task, tab) {
       ...task,
       round: moreSearches ? task.round : task.round + 1,
       roundSent: moreSearches ? task.roundSent : 0,
+      windowEnd: moreSearches ? task.windowEnd : null,
+      completedRounds: moreSearches ? task.completedRounds : completedRounds,
+      nextWindowResetAt: moreSearches ? task.nextWindowResetAt : task.windowEnd,
       ...(nextVisit ?? { keywordIndex: 0, searchIndex: 0, roundVisits: null }),
       scan: null,
     }, nextAt, 'waiting');
@@ -499,7 +552,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const settings = await loadSettings();
     const platforms = enabledPlatformIds(settings);
     if (!platforms.length) throw new Error('请先启用并保存至少一个招聘平台。');
-    const task = { settings, round: 1, roundSent: 0, searchIndex: 0, debugMode: taskConfig.debugMode };
+    const task = { settings, round: 1, roundSent: 0, completedRounds: 0, searchIndex: 0, debugMode: taskConfig.debugMode };
     let searches;
     try {
       searches = bossSearches(settings.boss);
@@ -544,6 +597,10 @@ async function runStep(nextAt) {
   const task = await getTask();
   if (!task || task.nextAt !== nextAt) return;
   try {
+    if (task.windowEnd && Date.now() >= task.windowEnd) {
+      await endRoundAtWindow(task);
+      return;
+    }
     if (task.phase === 'checking-login') {
       const tab = await chrome.tabs.get(task.tabId).catch(() => null);
       if (task.loginReadyAt && Date.now() >= task.loginReadyAt &&
@@ -592,6 +649,13 @@ async function runStep(nextAt) {
 }
 
 chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === windowAlarmName) {
+    enqueue(async () => {
+      const task = await getTask();
+      if (task?.windowEnd && Date.now() >= task.windowEnd) await endRoundAtWindow(task);
+    }).catch(console.error);
+    return;
+  }
   if (alarm.name.startsWith(`${alarmName}:`)) {
     const nextAt = Number(alarm.name.slice(alarmName.length + 1));
     enqueue(() => runStep(nextAt)).catch(console.error);
