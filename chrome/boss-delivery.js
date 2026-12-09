@@ -1,5 +1,5 @@
 // Runs in the task tab's isolated world. Read the list or handle one job.
-export async function deliverBossGreeting({ greeting, excludedCompanies, excludedKeywords, recruiterActivity, skipHeadhunters, expectedKeywords, listCards, cardId, detailWaitMs, openedJob, closeChat, timing }) {
+export async function deliverBossGreeting({ greeting, excludedCompanies, excludedKeywords, recruiterActivity, skipHeadhunters, expectedKeywords, descriptionKeywords, listCards, cardId, detailWaitMs, openedJob, closeChat, timing }) {
   const visible = element => Boolean(element?.getClientRects().length) &&
     !element.closest('[hidden], [aria-hidden="true"], [inert]') &&
     getComputedStyle(element).visibility === 'visible';
@@ -156,12 +156,15 @@ export async function deliverBossGreeting({ greeting, excludedCompanies, exclude
     return result('headhunter-excluded');
   }
   if (!openedJob && (blockedBy(company, excludedCompanies) || blockedBy(title, excludedKeywords))) return result('excluded');
-  if (!openedJob && expectedKeywords) {
+  if (!openedJob) {
     const normalizeKeyword = value => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');
-    const keywords = expectedKeywords.split(/[,，\n]/).map(normalizeKeyword).filter(Boolean);
-    const fields = [title, description].map(normalizeKeyword);
-    if (keywords.length && !keywords.some(keyword => fields.some(field => field.includes(keyword)))) {
-      return result('keyword-not-matched');
+    const keywords = (expectedKeywords ?? '').split(/[,，\n]/).map(normalizeKeyword).filter(Boolean);
+    if (!keywords.length || !keywords.some(keyword => normalizeKeyword(title).includes(keyword))) {
+      return result('title-keyword-not-matched');
+    }
+    const descriptionTerms = (descriptionKeywords ?? '').split(/[,，\n]/).map(normalizeKeyword).filter(Boolean);
+    if (descriptionTerms.length && !descriptionTerms.some(keyword => normalizeKeyword(description).includes(keyword))) {
+      return result('description-keyword-not-matched');
     }
   }
   if (!openedJob && recruiterActivity && !recruiterActivity.includes(group)) return result('activity-excluded');

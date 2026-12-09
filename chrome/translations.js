@@ -58,6 +58,17 @@ export const en = {
   '无法连接扩展后台。请在 chrome://extensions 重新加载扩展，再从扩展图标打开控制台。': 'Cannot connect to the extension background worker. Reload the extension at chrome://extensions, then reopen the console from the extension icon.',
   '任务请求失败。': 'Task request failed.',
   '请先保存 BOSS 直聘的筛选链接。': 'Save a BOSS Zhipin filter link first.',
+  '请填写至少一个标题职位关键词。': 'Enter at least one job title keyword.',
+  titleKeywordsError: 'Enter at least one job title keyword.',
+  '职位标题未命中标题职位关键词，已跳过：{title} · {company}。标题关键词：{keywords}。': 'The job title did not match the title keyword. Skipped: {title} · {company}. Title keyword: {keywords}.',
+  '职位描述未命中描述职位关键词，已跳过：{title} · {company}。描述关键词：{keywords}。': 'The job description did not match any description keyword. Skipped: {title} · {company}. Description keywords: {keywords}.',
+  '标题职位关键词': 'Job title keywords',
+  '每轮为每个标题职位关键词独立抽取跳转次数。每次打开筛选页后，逐个点击岗位，按设置随机等待后再检查条件。点击发送后计入每日投递上限。': 'Each title keyword gets its own random visit count each round. Listings are checked one by one after the configured wait. Clicking Send counts toward the daily cap.',
+  '描述职位关键词': 'Job description keywords',
+  '例如：React，Vue': 'e.g. React, Vue',
+  '必填，多个关键词用逗号分隔。依次搜索各关键词，职位标题须包含当前搜索的关键词。': 'Required. Separate keywords with commas. Each keyword is searched in turn, and the job title must contain the current search keyword.',
+  '选填，多个关键词用逗号分隔。职位描述包含其中一个即可；留空时不限制。': 'Optional. Separate keywords with commas. The job description must contain at least one; leave blank for no restriction.',
+  'BOSS 任务使用已保存的筛选链接和标题职位关键词打开职位搜索页。': 'BOSS tasks open job search using the saved filter URL and job title keywords.',
   '请输入 BOSS 直聘职位搜索页的 HTTPS 链接。': 'Enter an HTTPS link to the BOSS Zhipin job search page.',
   '请先启用并保存至少一个招聘平台。': 'Enable and save at least one job platform first.',
   '请检查已保存的任务配置。': 'Check the saved task settings.',
@@ -249,6 +260,7 @@ export const en = {
 };
 
 export const zh = {
+  titleKeywordsError: '请填写至少一个标题职位关键词。',
   weekdaysError: '请至少选择一个有效的执行星期。',
   applicationCountError: '投递数量必须是 1 至 100000 的整数。',
   applicationRangeError: '每个关键词每轮最多跳转次数不能小于最少跳转次数。',

@@ -24,7 +24,7 @@ function parseBossFilterUrl(filterUrl) {
 export function bossSearches({ filterUrl, keywords }) {
   const base = parseBossFilterUrl(filterUrl);
   const terms = keywords.split(/[,，]/).map(keyword => keyword.trim()).filter(Boolean);
-  if (!terms.length) return [{ url: base.href, keyword: base.searchParams.get('query') ?? '' }];
+  if (!terms.length) throw new Error('请填写至少一个标题职位关键词。');
   return terms.map(keyword => {
     const url = new URL(base);
     url.searchParams.set('query', keyword);

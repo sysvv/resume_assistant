@@ -38,7 +38,7 @@ export const defaults = {
   boss: {
     ...Object.fromEntries(Object.entries(bossTimings).map(([key, timing]) => [key, timing.value])),
     enabled: true,
-    filterUrl: '', keywords: '', cities: '', salaryMin: '', salaryMax: '',
+    filterUrl: '', keywords: '', descriptionKeywords: '', cities: '', salaryMin: '', salaryMax: '',
     perRoundMin: 1, perRoundMax: 5, dailyLimit: 150, intervalMin: 30, intervalMax: 60,
     excludedCompanies: '', excludedKeywords: '', skipHeadhunters: true,
     recruiterActivity: ['today', 'threeDays'],
@@ -132,6 +132,9 @@ export function validateSettings(settings) {
     return error('notifications', 'feishuWebhook', 'feishuWebhookError');
   }
   const rule = settings.boss;
+  if (rule.enabled && (typeof rule.keywords !== 'string' || !rule.keywords.split(/[,，]/).some(keyword => keyword.trim()))) {
+    return error('boss', 'keywords', 'titleKeywordsError');
+  }
   for (const field of ['perRoundMin', 'perRoundMax', 'dailyLimit']) {
     if (!Number.isInteger(rule[field]) || rule[field] < 1 || rule[field] > 100000) return error('boss', field, 'applicationCountError');
   }

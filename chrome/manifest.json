@@ -3,7 +3,7 @@
   "name": "Resume Assistant",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "permissions": ["storage", "alarms", "scripting"],
   "host_permissions": ["https://www.zhipin.com/*", "https://zhipin.com/*", "https://open.feishu.cn/*"],
   "background": { "service_worker": "background.js", "type": "module" },

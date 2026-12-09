@@ -64,7 +64,7 @@ function bossTimingFields() {
 }
 
 function frequencyFields(section) {
-  return `<div class="grid">${input(section, 'perRoundMin', t('每个关键词每轮最少跳转（次）'), String(defaults.boss.perRoundMin), 'type="number" min="1" max="100000" step="1" required')}${input(section, 'perRoundMax', t('每个关键词每轮最多跳转（次）'), String(defaults.boss.perRoundMax), 'type="number" min="1" max="100000" step="1" required')}</div><p class="field-hint">${t('每轮为每个期待职位关键词独立抽取跳转次数。每次打开筛选页后，逐个点击岗位，按设置随机等待后再检查条件。点击发送后计入每日投递上限。')}</p><div class="divider"></div>${input(section, 'dailyLimit', t('每日投递上限（个）'), String(defaults.boss.dailyLimit), 'type="number" min="1" max="100000" step="1" required')}<p class="field-hint">${t('按电脑本地日期累计点击发送的次数。每天达到上限后停止发送。')}</p><p id="boss-daily-count" class="field-hint" role="status"></p><div class="divider"></div><span class="field-label">${t('随机投递间隔（秒）')}</span><div class="interval-inputs">${input(section, 'intervalMin', t('最小间隔'), '30', 'type="number" min="5" max="3600" required')}<span class="range-dash">—</span>${input(section, 'intervalMax', t('最大间隔'), '60', 'type="number" min="5" max="3600" required')}</div><p class="field-hint">${t('进入沟通页后，按此间隔随机等待，再继续处理岗位。')}</p>${bossTimingFields()}`;
+  return `<div class="grid">${input(section, 'perRoundMin', t('每个关键词每轮最少跳转（次）'), String(defaults.boss.perRoundMin), 'type="number" min="1" max="100000" step="1" required')}${input(section, 'perRoundMax', t('每个关键词每轮最多跳转（次）'), String(defaults.boss.perRoundMax), 'type="number" min="1" max="100000" step="1" required')}</div><p class="field-hint">${t('每轮为每个标题职位关键词独立抽取跳转次数。每次打开筛选页后，逐个点击岗位，按设置随机等待后再检查条件。点击发送后计入每日投递上限。')}</p><div class="divider"></div>${input(section, 'dailyLimit', t('每日投递上限（个）'), String(defaults.boss.dailyLimit), 'type="number" min="1" max="100000" step="1" required')}<p class="field-hint">${t('按电脑本地日期累计点击发送的次数。每天达到上限后停止发送。')}</p><p id="boss-daily-count" class="field-hint" role="status"></p><div class="divider"></div><span class="field-label">${t('随机投递间隔（秒）')}</span><div class="interval-inputs">${input(section, 'intervalMin', t('最小间隔'), '30', 'type="number" min="5" max="3600" required')}<span class="range-dash">—</span>${input(section, 'intervalMax', t('最大间隔'), '60', 'type="number" min="5" max="3600" required')}</div><p class="field-hint">${t('进入沟通页后，按此间隔随机等待，再继续处理岗位。')}</p>${bossTimingFields()}`;
 }
 
 function greetingField(section) {
@@ -125,9 +125,12 @@ function renderPanels() {
   $('#boss-panel').innerHTML =
     '<article class="card">' + toggle('boss', 'enabled', t('启用此平台'), t('开启后，全局任务每轮会执行此平台；关闭则跳过，已填写的配置仍会保留。保存后生效。')) + '</article>' +
     card('01', t('求职偏好'), t('筛选适合你的机会'), preferenceFields() + '<div class="divider"></div>' +
-      input('boss', 'keywords', t('期待职位关键词'), t('例如：前端开发，Web 开发'), 'maxlength="200"') +
-      '<p class="field-hint">' + t('多个关键词请用逗号分隔。职位标题或描述至少命中一个才继续，留空表示不限。') + '</p>' +
-      copyableExamples([['期待职位关键词', '前端开发, Web 开发']]) + '<div class="divider"></div>' +
+      input('boss', 'keywords', t('标题职位关键词'), t('例如：前端开发，Web 开发'), 'maxlength="200"') +
+      '<p class="field-hint">' + t('必填，多个关键词用逗号分隔。依次搜索各关键词，职位标题须包含当前搜索的关键词。') + '</p>' +
+      copyableExamples([['标题职位关键词', '前端开发, Web 开发']]) + '<div class="divider"></div>' +
+      input('boss', 'descriptionKeywords', t('描述职位关键词'), t('例如：React，Vue'), 'maxlength="500"') +
+      '<p class="field-hint">' + t('选填，多个关键词用逗号分隔。职位描述包含其中一个即可；留空时不限制。') + '</p>' +
+      copyableExamples([['描述职位关键词', 'React, Vue']]) + '<div class="divider"></div>' +
       '<div class="grid filter-fields">' + input('boss', 'excludedCompanies', t('屏蔽公司'), t('例如：某某公司，某某集团'), 'maxlength="500"') +
       input('boss', 'excludedKeywords', t('屏蔽职位关键词'), t('例如：销售，实习'), 'maxlength="500"') + '</div><p class="field-hint">' + t('多个屏蔽项请用逗号分隔，仅对 BOSS 直聘生效。') + '</p>' + copyableExamples([['屏蔽公司', '某某公司, 某某集团'], ['屏蔽职位关键词', '销售, 实习']]) +
       '<div class="divider"></div>' +
@@ -200,7 +203,7 @@ function switchPage(page) {
   $('#page-title').textContent = $('#breadcrumb').textContent = global ? t('全局设置') : t('BOSS 直聘');
   $('#page-description').textContent = global ? t('设置任务循环、等待时间和每日执行时段。') : t('为 BOSS 直聘定制规则，找到更适合你的机会。');
   $('#notice-title').textContent = global ? t('全局只管理任务执行') : t('BOSS 直聘 · 平台配置');
-  $('#notice-text').textContent = global ? t('全局设置决定任务循环、轮间等待和执行时段。') : t('BOSS 任务使用已保存的筛选链接和期待职位关键词打开职位搜索页。');
+  $('#notice-text').textContent = global ? t('全局设置决定任务循环、轮间等待和执行时段。') : t('BOSS 任务使用已保存的筛选链接和标题职位关键词打开职位搜索页。');
   if (notifications) {
     $('#page-title').textContent = $('#breadcrumb').textContent = t('通知设置');
     $('#page-description').textContent = t('配置通知渠道，接收任务开始、轮次完成和退出消息。');

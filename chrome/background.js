@@ -332,7 +332,8 @@ async function completeSearch(task, tab) {
         excludedKeywords: boss.excludedKeywords,
         recruiterActivity: boss.recruiterActivity,
         skipHeadhunters: boss.skipHeadhunters ?? true,
-        expectedKeywords: boss.keywords.trim() ? task.searches[task.keywordIndex ?? 0].keyword : '',
+        expectedKeywords: task.searches[task.keywordIndex ?? 0].keyword,
+        descriptionKeywords: boss.descriptionKeywords,
       };
       const execute = async input => (await chrome.scripting.executeScript({
         target: { tabId: task.tabId },
@@ -409,7 +410,8 @@ async function completeSearch(task, tab) {
         const { status, title, company } = result ?? {};
         const messages = {
           'activity-excluded': 'HR 活跃状态未勾选，已跳过：{title} · {company}。\n当前状态：{currentActivity}。已勾选：{selectedActivities}。',
-          'keyword-not-matched': '职位标题和描述均未命中期待关键词，已跳过：{title} · {company}。期待关键词：{keywords}。',
+          'title-keyword-not-matched': '职位标题未命中标题职位关键词，已跳过：{title} · {company}。标题关键词：{keywords}。',
+          'description-keyword-not-matched': '职位描述未命中描述职位关键词，已跳过：{title} · {company}。描述关键词：{keywords}。',
           'headhunter-excluded': '招聘者身份为猎头顾问，已跳过：{title} · {company}。',
           excluded: '已跳过屏蔽岗位：{title} · {company}。',
           existing: '已跳过已有发出消息的会话：{title} · {company}。',
@@ -456,7 +458,8 @@ async function completeSearch(task, tab) {
           return;
         } else {
           const params = { title, company };
-          if (status === 'keyword-not-matched') params.keywords = options.expectedKeywords;
+          if (status === 'title-keyword-not-matched') params.keywords = options.expectedKeywords;
+          if (status === 'description-keyword-not-matched') params.keywords = options.descriptionKeywords;
           if (status === 'activity-excluded') {
             params.activity = result.activity;
             params.activityGroup = result.activityGroup;
