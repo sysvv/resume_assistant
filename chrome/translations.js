@@ -63,6 +63,8 @@ export const en = {
   '职位标题未命中标题职位关键词，已跳过：{title} · {company}。标题关键词：{keywords}。': 'The job title did not match the title keyword. Skipped: {title} · {company}. Title keyword: {keywords}.',
   '职位描述未命中描述职位关键词，已跳过：{title} · {company}。描述关键词：{keywords}。': 'The job description did not match any description keyword. Skipped: {title} · {company}. Description keywords: {keywords}.',
   '标题职位关键词': 'Job title keywords',
+  '标题职位关键词命中：{keywords}。{title} · {company}。': 'Title keyword matched: {keywords}. {title} · {company}.',
+  '描述职位关键词命中：{keywords}。{title} · {company}。': 'Description keyword matched: {keywords}. {title} · {company}.',
   '每轮为每个标题职位关键词独立抽取跳转次数。每次打开筛选页后，逐个点击岗位，按设置随机等待后再检查条件。点击发送后计入每日投递上限。': 'Each title keyword gets its own random visit count each round. Listings are checked one by one after the configured wait. Clicking Send counts toward the daily cap.',
   '描述职位关键词': 'Job description keywords',
   '例如：React，Vue': 'e.g. React, Vue',

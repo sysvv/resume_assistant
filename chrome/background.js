@@ -372,6 +372,16 @@ async function completeSearch(task, tab) {
             : '未读取到职位描述：{title} · {company}。', {
             title: result.title, company: result.company, description: result.description,
           });
+          if (result.matchedTitleKeywords?.length) {
+            await log('标题职位关键词命中：{keywords}。{title} · {company}。', {
+              keywords: result.matchedTitleKeywords.join('、'), title: result.title, company: result.company,
+            });
+          }
+          if (result.matchedDescriptionKeywords?.length) {
+            await log('描述职位关键词命中：{keywords}。{title} · {company}。', {
+              keywords: result.matchedDescriptionKeywords.join('、'), title: result.title, company: result.company,
+            });
+          }
         }
         if (result?.status === 'contact-opened') {
           restoreSearch = true;

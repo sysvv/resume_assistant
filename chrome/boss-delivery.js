@@ -151,19 +151,22 @@ export async function deliverBossGreeting({ greeting, excludedCompanies, exclude
   const activity = openedJob ? '' : await waitFor(readActivity, timing.activityTimeoutMs) ?? '';
   const group = activityGroup(activity);
   let enteredChat = false;
-  const result = status => ({ status, title, company, description, recruiterRole, activity, activityGroup: group, enteredChat });
+  let matchedTitleKeywords = [], matchedDescriptionKeywords = [];
+  const result = status => ({ status, title, company, description, recruiterRole, activity, activityGroup: group, enteredChat, matchedTitleKeywords, matchedDescriptionKeywords });
   if (!openedJob && skipHeadhunters && recruiterRole.replace(/\s/g, '') === '猎头顾问') {
     return result('headhunter-excluded');
   }
   if (!openedJob && (blockedBy(company, excludedCompanies) || blockedBy(title, excludedKeywords))) return result('excluded');
   if (!openedJob) {
     const normalizeKeyword = value => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');
-    const keywords = (expectedKeywords ?? '').split(/[,，\n]/).map(normalizeKeyword).filter(Boolean);
-    if (!keywords.length || !keywords.some(keyword => normalizeKeyword(title).includes(keyword))) {
+    const keywords = (expectedKeywords ?? '').split(/[,，\n]/).map(keyword => keyword.trim()).filter(keyword => normalizeKeyword(keyword));
+    matchedTitleKeywords = keywords.filter(keyword => normalizeKeyword(title).includes(normalizeKeyword(keyword)));
+    if (!matchedTitleKeywords.length) {
       return result('title-keyword-not-matched');
     }
-    const descriptionTerms = (descriptionKeywords ?? '').split(/[,，\n]/).map(normalizeKeyword).filter(Boolean);
-    if (descriptionTerms.length && !descriptionTerms.some(keyword => normalizeKeyword(description).includes(keyword))) {
+    const descriptionTerms = (descriptionKeywords ?? '').split(/[,，\n]/).map(keyword => keyword.trim()).filter(keyword => normalizeKeyword(keyword));
+    matchedDescriptionKeywords = descriptionTerms.filter(keyword => normalizeKeyword(description).includes(normalizeKeyword(keyword)));
+    if (descriptionTerms.length && !matchedDescriptionKeywords.length) {
       return result('description-keyword-not-matched');
     }
   }
