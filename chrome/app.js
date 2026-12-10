@@ -184,6 +184,7 @@ function setDirty(value) {
 
 function switchPage(page) {
   if (!['console', 'logs', 'global', 'boss', 'notifications'].includes(page)) return;
+  if (page === 'logs' && currentPage !== 'logs' && taskView) refreshLogs();
   currentPage = page;
   if (window.location.hash !== `#${page}`) {
     window.history.replaceState(null, '', `#${page}`);
@@ -344,6 +345,27 @@ window.addEventListener('beforeunload', event => {
 let taskView;
 let taskRequestPending = false;
 let taskRefreshVersion = 0;
+let logSnapshot = null;
+let logPage = 0;
+const logsPerPage = 20;
+let renderedLogsKey = '';
+
+function refreshLogs() {
+  logSnapshot = taskView?.entries.slice() ?? [];
+  logPage = 0;
+  renderTaskView();
+}
+
+function newLogCount(entries, snapshot) {
+  if (!snapshot.length) return entries.length;
+  const current = entries.map(entry => JSON.stringify(entry));
+  const previous = snapshot.map(entry => JSON.stringify(entry));
+  for (let offset = 0; offset < current.length; offset++) {
+    const overlap = Math.min(current.length - offset, previous.length);
+    if (overlap && current.slice(offset, offset + overlap).every((value, index) => value === previous[index])) return offset;
+  }
+  return entries.length;
+}
 
 function renderBossDailyCount() {
   const output = $('#boss-daily-count');
@@ -366,9 +388,17 @@ function renderTaskView() {
   $('#stop-task').disabled = taskRequestPending || !task;
   $('#clear-task-logs').disabled = taskRequestPending || !entries.length;
   $('#empty-task-logs').hidden = entries.length > 0;
+  if (logSnapshot === null || !entries.length || !logSnapshot.length) logSnapshot = entries.slice();
+  const visibleEntries = logSnapshot;
+  const count = newLogCount(entries, logSnapshot);
+  $('#task-log-new').textContent = count ? t('有 {count} 条新日志', { count }) : '';
+  $('#refresh-task-logs').disabled = !entries.length;
+  const filter = $('#task-log-search').value.trim().toLocaleLowerCase();
+  const renderKey = JSON.stringify([visibleEntries, filter, logPage, getLanguage()]);
+  if (renderKey === renderedLogsKey) return;
+  renderedLogsKey = renderKey;
   const list = $('#task-logs');
-  list.hidden = !entries.length;
-  list.replaceChildren(...entries.map(entry => {
+  const items = visibleEntries.map(entry => {
     const item = document.createElement('li');
     const time = document.createElement('time');
     time.dateTime = new Date(entry.time).toISOString();
@@ -393,7 +423,15 @@ function renderTaskView() {
     message.textContent = t(entry.message, params);
     item.append(time, message);
     return item;
-  }));
+  }).filter(item => !filter || item.textContent.toLocaleLowerCase().includes(filter));
+  const pages = Math.max(1, Math.ceil(items.length / logsPerPage));
+  logPage = Math.min(logPage, pages - 1);
+  list.replaceChildren(...items.slice(logPage * logsPerPage, (logPage + 1) * logsPerPage));
+  $('#task-log-count').textContent = t('显示 {shown} / {total} 条', { shown: items.length, total: visibleEntries.length });
+  $('#task-log-no-results').hidden = !visibleEntries.length || items.length > 0;
+  $('#task-log-page').textContent = t('第 {page} / {pages} 页', { page: logPage + 1, pages });
+  $('#task-log-prev').disabled = logPage === 0;
+  $('#task-log-next').disabled = logPage >= pages - 1;
 }
 
 async function refreshTaskView() {
@@ -425,6 +463,10 @@ async function requestTask(type) {
 
 $('#start-task').addEventListener('click', () => requestTask('startTask'));
 $('#stop-task').addEventListener('click', () => requestTask('stopTask'));
+$('#task-log-search').addEventListener('input', () => { logPage = 0; renderTaskView(); });
+$('#refresh-task-logs').addEventListener('click', refreshLogs);
+$('#task-log-prev').addEventListener('click', () => { logPage--; renderTaskView(); });
+$('#task-log-next').addEventListener('click', () => { logPage++; renderTaskView(); });
 $('#clear-task-logs').addEventListener('click', () => {
   if (window.confirm(t('确定清空所有运行日志？'))) requestTask('clearTaskLogs');
 });

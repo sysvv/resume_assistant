@@ -24,7 +24,7 @@
       <button type="button" class="nav-item" disabled><span class="platform-icon">LG</span><span data-i18n="拉勾招聘">Lagou</span><small><span data-i18n="即将支持">Coming soon</span></small></button>
     </nav>
     <div class="local-card"><span class="local-dot"></span><span data-i18n="本地模式 · 无需登录">Local mode · No sign-in</span><p><span data-i18n="配置仅保存在当前浏览器中">Stored only in this browser</span></p></div>
-    <div class="sidebar-footer">Resume Assistant <span>v0.1.10</span></div>
+    <div class="sidebar-footer">Resume Assistant <span>v0.1.12</span></div>
   </aside>
   <main>
     <header class="topbar"><div><span data-i18n="工作空间">Workspace</span><span>/</span> <strong id="breadcrumb">Console</strong></div><div class="topbar-actions"><label class="language-control"><span data-i18n="language">Language</span><select id="language-select" disabled><option value="en">English</option><option value="zh_CN">简体中文</option></select></label><span class="version-tag"><span data-i18n="配置预览版">Settings preview</span></span></div></header>
@@ -41,8 +41,13 @@
       </section>
       <section id="logs-panel" aria-label="Run logs" data-i18n-aria="运行日志" hidden>
         <article id="empty-task-logs" class="card empty-state"><span class="empty-state-icon" aria-hidden="true">≡</span><h2 data-i18n="暂无运行日志">No run logs yet</h2><button type="button" class="button secondary" data-page="console" data-i18n="返回控制台">Back to console</button></article>
-        <div class="task-log-actions"><button type="button" id="clear-task-logs" class="button secondary" disabled data-i18n="清空日志">Clear logs</button></div>
-        <ol id="task-logs" class="task-logs" hidden></ol>
+        <div class="task-log-toolbar">
+          <label class="task-log-search"><span data-i18n="搜索日志">Search logs</span><input id="task-log-search" type="search" autocomplete="off" data-i18n-aria="搜索日志" aria-label="Search logs"></label>
+          <div class="task-log-actions"><button type="button" id="refresh-task-logs" class="button primary" data-i18n="查看最新日志">Show latest logs</button><button type="button" id="clear-task-logs" class="button secondary" disabled data-i18n="清空日志">Clear logs</button></div>
+          <div class="task-log-status" role="status"><span id="task-log-count"></span><span id="task-log-new"></span></div>
+        </div>
+        <div class="task-log-viewport"><ol id="task-logs" class="task-logs"></ol><p id="task-log-no-results" class="task-log-no-results" hidden data-i18n="没有匹配的日志">No matching logs</p></div>
+        <div class="task-log-pagination"><button type="button" id="task-log-prev" class="button secondary" data-i18n="上一页">Previous</button><span id="task-log-page"></span><button type="button" id="task-log-next" class="button secondary" data-i18n="下一页">Next</button></div>
       </section>
       <form id="settings-form" hidden>
         <fieldset id="settings-fields" disabled>
