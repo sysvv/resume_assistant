@@ -6,6 +6,11 @@ import { BOSS_DELIVERY_KEY, BOSS_LOGIN_CHECK_URL, localDay, bossLoginState, boss
 
 const alarmName = 'resumeAssistant.taskStep';
 const windowAlarmName = 'resumeAssistant.windowEnd';
+const notificationAlarmPrefix = 'resumeAssistant.notification:';
+const notificationKey = 'resumeAssistant.pendingNotifications';
+const notificationRetryDelays = [2000, 5000, 10000];
+let notificationQueue = Promise.resolve();
+const sendingNotifications = new Set();
 const conversationWaitMessage = '下次处理岗位前至少等待 {seconds} 秒，预计时间：{resumeTime}。';
 let queue = Promise.resolve();
 let pendingStopRequests = 0;
@@ -68,9 +73,59 @@ async function notifyTask(task, message, scope = 'BOSS 直聘') {
   const notifications = task.settings.notifications;
   if (!notifications?.feishuEnabled) return;
   try {
-    await sendFeishuNotification(notifications.feishuWebhook, `【${scope}】${message}`);
+    const id = crypto.randomUUID();
+    const item = { id, webhook: notifications.feishuWebhook, text: `【${scope}】${message}`, attempts: 0, nextAt: Date.now() };
+    await updateNotifications(items => { items[id] = item; });
+    await chrome.alarms.create(`${notificationAlarmPrefix}${id}`, { when: item.nextAt });
+    void sendPendingNotification(id);
   } catch (error) {
     await log('飞书通知发送失败：{error}。', { error: error.message }).catch(console.error);
+  }
+}
+
+function updateNotifications(update) {
+  const result = notificationQueue.then(async () => {
+    const items = (await chrome.storage.session.get(notificationKey))[notificationKey] ?? {};
+    const value = update(items);
+    await chrome.storage.session.set({ [notificationKey]: items });
+    return value;
+  });
+  notificationQueue = result.catch(console.error);
+  return result;
+}
+
+async function sendPendingNotification(id) {
+  if (sendingNotifications.has(id)) return;
+  sendingNotifications.add(id);
+  try {
+    const item = await updateNotifications(items => items[id]);
+    if (!item) return;
+    if (item.nextAt > Date.now()) {
+      setTimeout(() => void sendPendingNotification(id), item.nextAt - Date.now());
+      return;
+    }
+    try {
+      await sendFeishuNotification(item.webhook, item.text);
+      await updateNotifications(items => { delete items[id]; });
+      await chrome.alarms.clear(`${notificationAlarmPrefix}${id}`);
+    } catch (error) {
+      const delay = notificationRetryDelays[item.attempts];
+      if (delay === undefined) {
+        await updateNotifications(items => { delete items[id]; });
+        await chrome.alarms.clear(`${notificationAlarmPrefix}${id}`);
+        await log('飞书通知发送失败：{error}。', { error: error.message });
+      } else {
+        item.attempts++;
+        item.nextAt = Date.now() + delay;
+        await updateNotifications(items => { items[id] = item; });
+        await chrome.alarms.create(`${notificationAlarmPrefix}${id}`, { when: item.nextAt });
+        setTimeout(() => void sendPendingNotification(id), delay);
+      }
+    }
+  } catch (error) {
+    console.error('Feishu notification queue failed', error);
+  } finally {
+    sendingNotifications.delete(id);
   }
 }
 
@@ -662,6 +717,10 @@ async function runStep(nextAt) {
 }
 
 chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name.startsWith(notificationAlarmPrefix)) {
+    void sendPendingNotification(alarm.name.slice(notificationAlarmPrefix.length));
+    return;
+  }
   if (alarm.name === windowAlarmName) {
     enqueue(async () => {
       const task = await getTask();

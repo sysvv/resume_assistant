@@ -18,7 +18,7 @@ export async function sendFeishuNotification(webhook, text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
   } catch {
     throw new Error('请求失败或超时');
