@@ -39,7 +39,7 @@ main{margin-left:248px}.topbar{height:76px;padding:0 44px;border-bottom:1px soli
 .task-logs li > span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .task-logs time{color:#84958e;font-size:12px;font-variant-numeric:tabular-nums}
 .task-log-no-results{text-align:center;padding:36px;color:#8b9995}
-.task-log-pagination{display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:14px 20px;background:#fff;border:1px solid var(--border);border-top:0;border-radius:0 0 12px 12px;color:#72847a;font-size:12px}
+.task-log-pagination{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:14px 20px;background:#fff;border:1px solid var(--border);border-radius:0 0 12px 12px;box-shadow:0 -4px 16px #263c310c;color:#72847a;font-size:12px}
 @media(max-width:650px){.task-logs li{grid-template-columns:1fr;gap:3px}.task-log-actions{width:100%}.task-log-status{flex-wrap:wrap}}
 
 .boss-timing-details{margin-top:16px}.boss-timing-details summary{cursor:pointer;color:#60736b;font-size:13px}.boss-timing-details[open] summary{margin-bottom:12px}

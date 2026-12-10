@@ -429,9 +429,9 @@ function renderTaskView() {
   list.replaceChildren(...items.slice(logPage * logsPerPage, (logPage + 1) * logsPerPage));
   $('#task-log-count').textContent = t('显示 {shown} / {total} 条', { shown: items.length, total: visibleEntries.length });
   $('#task-log-no-results').hidden = !visibleEntries.length || items.length > 0;
-  $('#task-log-page').textContent = t('第 {page} / {pages} 页', { page: logPage + 1, pages });
-  $('#task-log-prev').disabled = logPage === 0;
-  $('#task-log-next').disabled = logPage >= pages - 1;
+  document.querySelectorAll('[data-log-page]').forEach(element => { element.textContent = t('第 {page} / {pages} 页', { page: logPage + 1, pages }); });
+  document.querySelectorAll('[data-log-prev]').forEach(button => { button.disabled = logPage === 0; });
+  document.querySelectorAll('[data-log-next]').forEach(button => { button.disabled = logPage >= pages - 1; });
 }
 
 async function refreshTaskView() {
@@ -465,8 +465,13 @@ $('#start-task').addEventListener('click', () => requestTask('startTask'));
 $('#stop-task').addEventListener('click', () => requestTask('stopTask'));
 $('#task-log-search').addEventListener('input', () => { logPage = 0; renderTaskView(); });
 $('#refresh-task-logs').addEventListener('click', refreshLogs);
-$('#task-log-prev').addEventListener('click', () => { logPage--; renderTaskView(); });
-$('#task-log-next').addEventListener('click', () => { logPage++; renderTaskView(); });
+function changeLogPage(delta) {
+  logPage += delta;
+  renderTaskView();
+  $('#task-log-viewport').scrollIntoView({ block: 'start' });
+}
+document.querySelectorAll('[data-log-prev]').forEach(button => button.addEventListener('click', () => changeLogPage(-1)));
+document.querySelectorAll('[data-log-next]').forEach(button => button.addEventListener('click', () => changeLogPage(1)));
 $('#clear-task-logs').addEventListener('click', () => {
   if (window.confirm(t('确定清空所有运行日志？'))) requestTask('clearTaskLogs');
 });
